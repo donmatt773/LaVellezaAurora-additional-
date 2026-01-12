@@ -1,0 +1,386 @@
+{% load static %}
+{% load humanize %}
+{% load amenity_icons %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promo Packages | La Velleza</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'rooms.css' %}">
+</head>
+<body>
+    <header class="landing-header">
+        <a href="/" class="company-icon">
+            <img src="{% static 'assets/nav/LaVelleza.jpg' %}" alt="Company Logo" />
+        </a>
+        <nav class="landing-nav">
+          <a href="/#about" class="landing-nav-link">About Us</a>
+          <a href="/rooms/" class="landing-nav-link">Rooms</a>
+          <a href="/offers/" class="landing-nav-link">Offers</a>
+          <a href="/#contact" class="landing-nav-link">Contact</a>
+        </nav>
+        <span class="person-icon" id="login-person-icon" style="cursor:pointer;">🧑‍💻</span>
+    </header>
+
+    <main class="room-main">
+        <section class="room-hero">
+            <h1 class="room-title">Promo Packages</h1>
+            <p class="room-subtitle">Discover our exclusive event packages and special offers</p>
+        </section>
+
+        <section class="rooms-grid">
+            {% for package in packages %}
+            <div class="room-card" id="package-{{ package.uuid }}" data-package-uuid="{{ package.uuid }}">
+                {% if package.package_images.all %}
+                <div class="room-img-container">
+                    <img src="{{ package.package_images.first.image.url }}" alt="{{ package.package_name }}" class="room-img">
+                    <button class='view-image-btn' type='button' data-package-uuid="{{ package.uuid }}" title="View Images"><span>👁️</span></button>
+                </div>
+                {% else %}
+                <div class="room-img-container">
+                    <img src="{% static 'assets/default-package.jpg' %}" alt="{{ package.package_name }}" class="room-img">
+                </div>
+                {% endif %}
+                <div class="room-content">
+                    <div class="room-header">
+                        <h2>{{ package.package_name }}</h2>
+                        <div class="price-container">
+                            <span class="discounted-price">₱{{ package.package_price|intcomma }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="package-highlights" style="margin: 16px 0; padding: 12px; background: #f8f9fa; border-radius: 6px;">
+                        <div style="margin-bottom: 8px;">
+                            <strong>⏰ Duration:</strong> {{ package.get_time_duration }}
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>🏨 Included Rooms:</strong> 
+                            {% if package.included_rooms.all %}
+                                {% for room in package.included_rooms.all %}
+                                    <a href="/rooms/#room-{{ room.uuid }}" style="color: #007bff; text-decoration: none; font-weight: 500;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">{{ room.room_name }}</a>{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                None
+                            {% endif %}
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>🍽️ Food Package:</strong> Good for {{ package.food_pax }} pax
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>🏊 Pool Access:</strong> {{ package.pool_access_pax }} pax
+                        </div>
+                    </div>
+
+                    {% if package.additional_amenities %}
+                    <div class="amenities">
+                        <strong>Free Inclusions:</strong>
+                        {% for amenity in package.get_amenities_list %}
+                            <span class="amenity">✨ {{ amenity }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <p class="room-description">{{ package.description|default:"Experience our exclusive package with premium amenities and services." }}</p>
+                    
+                    <!-- Package Status Display -->
+                    <div class="room-status {% if package.status == 'available' %}available{% else %}unavailable{% endif %}">
+                        <span class="status-icon">
+                            {% if package.status == 'available' %}✓{% else %}⚠️{% endif %}
+                        </span>
+                        <span class="status-text">
+                            {% if package.status == 'available' %}Available for Booking{% else %}Currently Unavailable{% endif %}
+                        </span>
+                    </div>
+                    
+                    <button class="book-now-btn" type="button" 
+                            data-package-name="{{ package.package_name }}" 
+                            data-package-uuid="{{ package.uuid }}" 
+                            data-package-price="{{ package.package_price }}"
+                            {% if package.status != 'available' %}disabled{% endif %}>
+                        {% if package.status != 'available' %}Not Available{% else %}Book Now{% endif %}
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="text-align: center; padding: 60px 20px;">
+                <h2 style="color: #666; font-size: 1.5em;">No packages available at this time.</h2>
+                <p style="color: #999;">Check back soon for exciting offers!</p>
+            </div>
+            {% endfor %}
+        </section>
+
+        <footer class="hotel-footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>La Velleza</h3>
+                <p>Escape to a world where ocean horizons meet mountain peaks—luxury, serenity, and unforgettable views await.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/#about">About Us</a></li>
+                    <li><a href="/rooms/">Rooms</a></li>
+                    <li><a href="/offers/">Offers</a></li>
+                    <li><a href="/#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <p>📞 Phone: +63 123 456 7890</p>
+                <p>📧 Email: info@lavelleza.com</p>
+                <p>📍 Location: Mountain View, Ocean Side</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 La Velleza. All rights reserved.</p>
+        </div>
+    </footer>
+    </main>
+
+    <!-- Image Gallery Modal -->
+    <div id="imageGalleryModal" class="modal" style="display:none;">
+        <div class="modal-content" style="max-width: 90%; max-height: 90vh; overflow-y: auto;">
+            <span class="close" onclick="closeImageGallery()">&times;</span>
+            <h3 id="gallery-package-name" style="margin-bottom: 20px;"></h3>
+            <div id="gallery-images" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                <!-- Images will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Package Booking Modal -->
+    <div id="packageBookingModal" class="modal" style="display:none;">
+        <div class="booking-modal-content">
+            <span id="closePackageBookingModal" style="position:absolute;top:16px;right:24px;cursor:pointer;font-size:2em;color:#888;z-index:2;">&times;</span>
+            <h2 style="color:#0056b3;margin-bottom:20px;width:100%;text-align:center;">Book This Package</h2>
+            <form id="packageBookingForm" action="{% url 'book_package' %}" method="post" style="display:flex;flex-wrap:wrap;gap:24px 100px;width:100%;">
+                {% csrf_token %}
+                <input type="hidden" id="booking_package_uuid" name="package_uuid" value="">
+                <input type="hidden" id="package_total_payment" name="total_payment" value="">
+                <div class="form-col">
+                    <label for="package_first_name" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">First Name</label>
+                    <input type="text" id="package_first_name" name="first_name" autocomplete="given-name" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_last_name" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Last Name</label>
+                    <input type="text" id="package_last_name" name="last_name" autocomplete="family-name" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_email" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Email</label>
+                    <input type="email" id="package_email" name="email" autocomplete="email" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_phone_number" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Phone Number</label>
+                    <input type="text" id="package_phone_number" name="phone_number" autocomplete="tel" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_country" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Country</label>
+                    <select id="package_country" name="country" autocomplete="country-name" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;background:#fff;">
+                        <option value="Philippines" selected>Philippines</option>
+                        <option value="United States">United States</option>
+                        <option value="Canada">Canada</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Germany">Germany</option>
+                        <option value="France">France</option>
+                        <option value="Japan">Japan</option>
+                        <option value="China">China</option>
+                        <option value="India">India</option>
+                        <option value="South Korea">South Korea</option>
+                        <option value="Singapore">Singapore</option>
+                        <option value="Italy">Italy</option>
+                        <option value="Spain">Spain</option>
+                        <option value="Netherlands">Netherlands</option>
+                        <option value="Brazil">Brazil</option>
+                        <option value="Russia">Russia</option>
+                        <option value="Mexico">Mexico</option>
+                        <option value="Switzerland">Switzerland</option>
+                        <option value="Thailand">Thailand</option>
+                        <option value="Malaysia">Malaysia</option>
+                    </select>
+                </div>
+                <div class="form-col">
+                    <label for="package_province" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Province</label>
+                    <input type="text" id="package_province" name="province" autocomplete="address-level1" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_municipality" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Municipality/City</label>
+                    <input type="text" id="package_municipality" name="municipality" autocomplete="address-level2" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_zip_code" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Zip Code</label>
+                    <input type="text" id="package_zip_code" name="zip_code" autocomplete="postal-code" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                    <label for="package_event_date" style="font-weight:bold;display:block;margin-top:12px;margin-bottom:4px;">Event Date</label>
+                    <input type="date" id="package_event_date" name="event_date" autocomplete="off" required class="input-field" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:1em;">
+                </div>
+                <div class="form-row-full" style="width:100%;display:flex;justify-content:center;margin-top:24px;">
+                    <button type="submit" id="submitPackageBookingBtn" class="modal-btn" style="max-width:300px;width:100%;background:#007bff;color:#fff;border:none;border-radius:6px;padding:12px 24px;font-size:1.1em;cursor:pointer;transition:background 0.2s;">
+                        <span id="submitPackageBookingText">Submit Booking</span>
+                        <span id="submitPackageBookingSpinner" style="display:none;">⏳ Processing...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Package Booking Thank You Modal -->
+    <div id="packageBookingThankYouModal" class="modal" style="display:none;">
+        <div class="modal-content modal-content-center">
+            <h2 class="modal-title">Thank You!</h2>
+            <p class="modal-message">Your package booking request has been submitted.<br>Our resort will contact you within 24 hours for booking acceptance and further details.</p>
+            <button id="closePackageThankYouModalBtn" class="modal-btn">Close</button>
+        </div>
+    </div>
+
+    <!-- Staff Only Modal -->
+    <div id="staffOnlyModal" class="modal">
+        <div class="modal-content modal-content-center">
+            <h2 class="modal-title">Staff Only</h2>
+            <p class="modal-message">We kindly inform you that this page is reserved for staff members only. If you are a staff member, please proceed to login. Thank you for your understanding!</p>
+            <button id="closeStaffModalBtn" class="modal-btn">Close</button>
+            <a href="{% url 'login' %}" class="modal-btn modal-login-btn">Login</a>
+        </div>
+    </div>
+
+    <script src="{% static 'rooms.js' %}"></script>
+    <script>
+    // Staff login icon functionality
+    var loginIcon = document.getElementById('login-person-icon');
+    var staffModal = document.getElementById('staffOnlyModal');
+    var closeStaffBtn = document.getElementById('closeStaffModalBtn');
+    if (loginIcon && staffModal && closeStaffBtn) {
+        loginIcon.onclick = function() { staffModal.style.display = 'flex'; };
+        closeStaffBtn.onclick = function() { staffModal.style.display = 'none'; };
+        // Close modal when clicking outside
+        staffModal.onclick = function(event) {
+            if (event.target === staffModal) {
+                staffModal.style.display = 'none';
+            }
+        };
+    }
+
+    // Handle package image gallery
+    document.querySelectorAll('.view-image-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const packageUuid = this.getAttribute('data-package-uuid');
+            const packageCard = document.getElementById('package-' + packageUuid);
+            const packageName = packageCard.querySelector('h2').textContent;
+            
+            // Get all images for this package
+            const images = Array.from(packageCard.querySelectorAll('.room-img-container img'));
+            
+            document.getElementById('gallery-package-name').textContent = packageName;
+            const galleryContainer = document.getElementById('gallery-images');
+            galleryContainer.innerHTML = '';
+            
+            // For now, just show the first image (can be enhanced to show all images from backend)
+            images.forEach(img => {
+                const imgEl = document.createElement('img');
+                imgEl.src = img.src;
+                imgEl.style.width = '100%';
+                imgEl.style.borderRadius = '8px';
+                galleryContainer.appendChild(imgEl);
+            });
+            
+            document.getElementById('imageGalleryModal').style.display = 'flex';
+        });
+    });
+
+    function closeImageGallery() {
+        document.getElementById('imageGalleryModal').style.display = 'none';
+    }
+
+    function closePackageBookingModal() {
+        document.getElementById('packageBookingModal').style.display = 'none';
+    }
+
+    // Handle book now buttons
+    document.querySelectorAll('.book-now-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (this.disabled) return;
+            
+            const packageUuid = this.getAttribute('data-package-uuid');
+            const packagePrice = this.getAttribute('data-package-price');
+            const packageName = this.getAttribute('data-package-name');
+            
+            // Set hidden fields
+            document.getElementById('booking_package_uuid').value = packageUuid;
+            document.getElementById('package_total_payment').value = packagePrice;
+            
+            // Show the booking modal
+            document.getElementById('packageBookingModal').style.display = 'flex';
+        });
+    });
+    
+    // Close package booking modal
+    document.getElementById('closePackageBookingModal').addEventListener('click', closePackageBookingModal);
+    
+    // Handle package booking form submission
+    document.getElementById('packageBookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const submitBtn = document.getElementById('submitPackageBookingBtn');
+        const submitText = document.getElementById('submitPackageBookingText');
+        const submitSpinner = document.getElementById('submitPackageBookingSpinner');
+        
+        // Disable button and show spinner
+        submitBtn.disabled = true;
+        submitText.style.display = 'none';
+        submitSpinner.style.display = 'inline';
+        
+        const formData = new FormData(this);
+        
+        // Get CSRF token
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        fetch(this.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Re-enable button
+            submitBtn.disabled = false;
+            submitText.style.display = 'inline';
+            submitSpinner.style.display = 'none';
+            
+            if (data.success) {
+                // Close booking modal
+                closePackageBookingModal();
+                
+                // Show thank you modal
+                document.getElementById('packageBookingThankYouModal').style.display = 'flex';
+                
+                // Reset form
+                document.getElementById('packageBookingForm').reset();
+            } else {
+                alert('Error: ' + (data.message || 'Failed to submit booking'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            submitBtn.disabled = false;
+            submitText.style.display = 'inline';
+            submitSpinner.style.display = 'none';
+            alert('An error occurred. Please try again.');
+        });
+    });
+    
+    // Close thank you modal
+    document.getElementById('closePackageThankYouModalBtn').addEventListener('click', function() {
+        document.getElementById('packageBookingThankYouModal').style.display = 'none';
+    });
+
+    // Close modals when clicking outside
+    window.onclick = function(event) {
+        const galleryModal = document.getElementById('imageGalleryModal');
+        const bookingModal = document.getElementById('packageBookingModal');
+        const thankYouModal = document.getElementById('packageBookingThankYouModal');
+        
+        if (event.target == galleryModal) {
+            closeImageGallery();
+        }
+        if (event.target == bookingModal) {
+            closePackageBookingModal();
+        }
+        if (event.target == thankYouModal) {
+            thankYouModal.style.display = 'none';
+        }
+    };
+    </script>
+</body>
+</html>

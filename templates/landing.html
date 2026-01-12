@@ -1,0 +1,180 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | La Velleza</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'landing.css' %}">
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+</head>
+<body>
+    <header class="landing-header">
+        <a href="/" class="company-icon">
+            <img src="{% static 'assets/nav/LaVelleza.jpg' %}" alt="Company Logo" />
+        </a>
+        <nav class="landing-nav">
+          <a href="#about" class="landing-nav-link">About Us</a>
+          <a href="#rooms" class="landing-nav-link">Rooms</a>
+          <a href="#location" class="landing-nav-link">Location</a>
+          <a href="#contact" class="landing-nav-link">Contact</a>
+        </nav>
+        <span class="person-icon" id="login-person-icon" style="cursor:pointer;">🧑‍💻</span>
+    </header>
+    <main class="landing-main">
+        <section class="hero-section">
+            <div class="hero-overlay">
+                <p class="hero-subtitle">Experience comfort, luxury, and convenience in every stay.</p>
+                <h1 class="hero-title">Welcome to Our Hotel</h1>
+                <div class="hero-btn-group">
+                    <a href="/rooms/" class="hero-btn">Take a Tour</a>
+                    <a href="#about" class="hero-btn hero-btn-secondary">Learn More</a>
+                </div>
+            </div>
+        </section>
+       
+        <!-- About Us Section -->
+        <section class="home__about-container" id="about">
+            <div class="about-content">
+                <span class="section-subtitle">ABOUT US</span>
+                <h2 class="section-title">Discover Our Underground</h2>
+                <p class="about-description">
+                    Experience luxury and comfort in our carefully designed spaces. Our commitment to excellence ensures
+                    your stay is nothing short of extraordinary. From personalized service to premium amenities,
+                    we create memorable experiences for our guests.
+                </p>
+                <a href="#booking" class="about-btn">BOOK NOW</a>
+            </div>
+            <div class="about-features">
+                <div class="feature-card">
+                    <img src="{% static 'assets/hotel/timbre.jpg' %}" alt="Strong Team" class="feature-img">
+                    <div class="feature-content">
+                        <i class="feature-icon">👥</i>
+                        <h3 class="feature-title">Strong Team</h3>
+                        <p class="feature-description">Our dedicated staff ensures your comfort and satisfaction throughout your stay.</p>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <img src="{% static 'assets/hotel/resto.jpg' %}" alt="Luxury Room" class="feature-img">
+                    <div class="feature-content">
+                        <i class="feature-icon">🏨</i>
+                        <h3 class="feature-title">Luxury Room</h3>
+                        <p class="feature-description">Elegantly designed rooms with premium amenities for your ultimate comfort.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rooms Section -->
+        <section class="rooms-section" id="rooms">
+            <span class="section-subtitle">ROOMS</span>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <h2 class="section-title" style="margin: 0;">Available Rooms</h2>
+                <a href="/rooms/" class="see-all-btn" style="font-size:1rem; color:#007bff; text-decoration:underline; cursor:pointer; font-weight:600;">See All</a>
+            </div>
+            <div class="swiper-container rooms-slider">
+                <div class="swiper-wrapper">
+                    {% for room in rooms %}
+                    <div class="swiper-slide room-card">
+                        {% if room.room_images.all %}
+                            <img src="{{ room.room_images.all.0.image.url }}" alt="{{ room.room_name }}" class="room-img">
+                        {% else %}
+                            <img src="{% static 'default_room.jpg' %}" alt="No image" class="room-img">
+                        {% endif %}
+                        <button class="room-overlay-btn" onclick="window.location.href='/rooms/?room_uuid={{ room.uuid }}'; return false;">👁️</button>
+                        <div class="room-content">
+                            <h3 class="room-title">{{ room.room_name }}</h3>
+                            <p class="room-description">{{ room.description }}</p>
+                            <span class="room-price">₱{{ room.price }}{% if room.type == 'functional' %}/Day{% else %}/Night{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+        </section>
+
+        <!-- Video Section -->
+        <section class="video-section">
+          <div class="video__container">
+            <div class="video__text">
+              <h2 class="video__heading">Take a Virtual Tour</h2>
+              <p class="video__desc">Explore our hotel and amenities from the comfort of your home. See what makes us unique and why guests love staying with us!</p>
+              <a href="{% url 'rooms' %}" class="video__book-btn">BOOK NOW</a>
+            </div>
+            <div class="video__embed">
+              <video controls class="video__iframe" width="320" height="180" style="border-radius:16px; background:#000; max-width:90%; height:300px;" autoplay muted>
+                <source src="{% static 'assets/clips/LV Clip.mp4' %}" type="video/mp4">
+                Your browser does not support the video tag.
+              </video>
+            </div>
+          </div>
+        </section>
+        <!-- Location Section -->
+        <section class="location-section" id="location">
+          <span class="section-subtitle">LOCATION</span>
+          <h2 class="section-title">Find Us Here</h2>
+          <div class="location-container">
+            <div class="location-info">
+              <h3>La Velleza Resort</h3>
+              <p>Visit us at our beautiful location in Aurora, Zamboanga del Sur, Philippines</p>
+              <div class="location-details">
+                <p><strong>Address:</strong> Aurora, Zamboanga del Sur</p>
+              </div>
+            </div>
+            <div class="map-container">
+              <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.414688974317!2d123.59547831128246!3d7.956025892035472!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x325439007a07a1ad%3A0x73120fd54fab48de!2sLa%20velleza%20resort!5e0!3m2!1sen!2sph!4v1765356109261!5m2!1sen!2sph" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer Section -->
+
+        <footer class="hotel-footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>La Velleza</h3>
+                <p>Escape to a world where ocean horizons meet mountain peaks—luxury, serenity, and unforgettable views await.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link">📱</a>
+                    <a href="#" class="social-link">📸</a>
+                    <a href="#" class="social-link">🐦</a>
+                    <a href="#" class="social-link">💼</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Services</h3>
+                <ul class="footer-links">
+                    <li><a href="#">+ Restaurant & Bar</a></li>
+                    <li><a href="#">+ Stunning Views</a></li>
+                    <li><a href="#">+ Swimming Pool</a></li>
+                    <li><a href="#">+ Event halls</a></li>
+                    <li><a href="#">+ High end Rooms</a></li>
+                    <li><a href="#">+ Coctail Party House</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <div class="contact-info">
+                    <p>📞 Phone Number</p>
+                    <p class="contact-detail">+63 947 230 7785</p>
+                    <p>📧 Email</p>
+                    <p class="contact-detail">vanessa.patayon07@gmail.com</p>
+                    <p>📍 Address</p>
+                    <p class="contact-detail">Lapaz(Tinibtiban),Aurora,Philippines,7020</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Staff Only Modal -->
+    <div id="staffOnlyModal" class="modal">
+        <div class="modal-content modal-content-center">
+            <h2 class="modal-title">Staff Only</h2>
+            <p class="modal-message">We kindly inform you that this page is reserved for staff members only. If you are a staff member, please proceed to login. Thank you for your understanding!</p>
+            <button id="closeStaffModalBtn" class="modal-btn">Close</button>
+            <a href="{% url 'login' %}" class="modal-btn modal-login-btn">Login</a>
+        </div>
+    </div>
+
+    <script src="{% static 'landing.js' %}"></script>
+</body>
+</html>

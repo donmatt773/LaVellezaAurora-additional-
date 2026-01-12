@@ -1,0 +1,360 @@
+{% load static %}
+{% load humanize %}
+{% load amenity_icons %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms | La Velleza</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="stylesheet" href="{% static 'rooms.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+    <header class="landing-header">
+        <a href="/" class="company-icon">
+            <img src="{% static 'assets/nav/LaVelleza.jpg' %}" alt="Company Logo" />
+        </a>
+        <nav class="landing-nav">
+          <a href="/#about" class="landing-nav-link">About Us</a>
+          <a href="/rooms/" class="landing-nav-link">Rooms</a>
+          <a href="/offers/" class="landing-nav-link">Offers</a>
+          <a href="/#contact" class="landing-nav-link">Contact</a>
+        </nav>
+        <span class="person-icon" id="login-person-icon" style="cursor:pointer;">🧑‍💻</span>
+    </header>
+
+    <main class="room-main">
+        <section class="room-hero">
+            <h1 class="room-title">Rooms</h1>
+            <p class="room-subtitle">Discover our exclusive rooms and packages</p>
+        </section>
+
+        {{ room_images_data|json_script:"room-images-data" }}
+<script>
+window.roomImages = {};
+var roomImagesScript = document.getElementById('room-images-data');
+if (roomImagesScript) {
+    try {
+        window.roomImages = JSON.parse(roomImagesScript.textContent);
+    } catch (e) {
+        window.roomImages = {};
+        console.error('Failed to parse room images JSON:', e);
+    }
+}
+</script>
+
+        <section class="rooms-grid">
+            {% for room in rooms %}
+            <div class="room-card" id="room-{{ room.uuid }}" data-room-uuid="{{ room.uuid }}">
+                {% if room.room_images.all %}
+                <div class="room-img-container">
+                    <img src="{{ room.room_images.first.image.url }}" alt="{{ room.room_name }}" class="room-img">
+                    <button class='view-image-btn' type='button' data-room-uuid="{{ room.uuid }}" title="View Image"><span>👁️</span></button>
+                </div>
+                {% endif %}
+                <div class="room-content">
+                    <div class="room-header">
+                        <h2>{{ room.room_name }}</h2>
+                        <div class="price-container">
+                            {% if room.has_offer %}
+                                <span class="original-price">₱{{ room.original_price|intcomma }}{% if room.type == 'functional' %}/Day{% else %}/Night{% endif %}</span>
+                                <span class="discounted-price">₱{{ room.discounted_price|intcomma }}{% if room.type == 'functional' %}/Day{% else %}/Night{% endif %}</span>
+                                <span class="offer-badge" style="display: block; background: #28a745; color: #fff; font-size: 0.75em; padding: 4px 8px; border-radius: 4px; margin-top: 4px; width: fit-content;">{{ room.offer_name }}</span>
+                            {% else %}
+                                <span class="discounted-price">₱{{ room.price|intcomma }}{% if room.type == 'functional' %}/Day{% else %}/Night{% endif %}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="room-details">
+                        <span class="room-capacity"><strong>Capacity:</strong> {{ room.capacity }}</span>
+                    </div>
+                    <div class="amenities">
+                        <strong>Amenities:</strong>
+                        {% for amenity in room.amenities_list %}
+                            {% if amenity %}<span class="amenity">{{ amenity|amenity_icon }} {{ amenity }}</span>{% endif %}
+                        {% endfor %}
+                    </div>
+                    <p class="room-description">{{ room.description|default:"No description available" }}</p>
+                    <!-- NEW: Room Status Display -->
+                    <div class="room-status {{ room.status_class }}">
+                        <span class="status-icon">
+                            {% if room.display_status == 'available' %}✓{% elif room.display_status == 'booked' %}📅{% else %}⚠️{% endif %}
+                        </span>
+                        <span class="status-text">{{ room.status_message }}</span>
+                    </div>
+                    <button class="book-now-btn" type="button" data-room-name="{{ room.room_name }}" data-room-uuid="{{ room.uuid }}" data-room-price="{{ room.price }}" data-room-type="{{ room.type }}" {% if room.display_status == 'unavailable' %}disabled{% endif %}>
+                        {% if room.display_status == 'unavailable' %}Not Available{% else %}Book Now{% endif %}
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <p>No rooms available at this time.</p>
+            {% endfor %}
+        </section>
+        <footer class="hotel-footer" id="contact">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>La Velleza</h3>
+                <p>Escape to a world where ocean horizons meet mountain peaks—luxury, serenity, and unforgettable views await.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link">📱</a>
+                    <a href="#" class="social-link">📸</a>
+                    <a href="#" class="social-link">🐦</a>
+                    <a href="#" class="social-link">💼</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Services</h3>
+                <ul class="footer-links">
+                    <li><a href="#">+ Restaurant & Bar</a></li>
+                    <li><a href="#">+ Gaming Zone</a></li>
+                    <li><a href="#">+ Swimming Pool</a></li>
+                    <li><a href="#">+ Wellness & Spa</a></li>
+                    <li><a href="#">+ Conference Room</a></li>
+                    <li><a href="#">+ Coctail Party House</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <div class="contact-info">
+                    <p>📞 Phone Number</p>
+                    <p class="contact-detail">+987 876 765 76 577</p>
+                    <p>📧 Email</p>
+                    <p class="contact-detail">vanessa.patayon07@gmail.com</p>
+                    <p>📍 Address</p>
+                    <p class="contact-detail">Lapaz(Tinibtiban),Aurora,Philippines,7020</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    </main>
+
+    <!-- Booking Modal -->
+<div id="bookingModal" class="modal" style="display:none;">
+  <div class="booking-modal-content">
+    <span id="closeBookingModal" style="position:absolute;top:16px;right:24px;cursor:pointer;font-size:2em;color:#888;z-index:2;">&times;</span>
+    <h2>Book This Room</h2>
+    <form id="bookingForm" action="{% url 'book_room' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" id="booking_room_uuid" name="room_uuid" value="">
+      <input type="hidden" id="total_payment" name="total_payment" value="">
+      <div class="form-col">
+        <label for="first_name" style="font-weight:bold;">First Name</label>
+        <input type="text" id="first_name" name="first_name" autocomplete="given-name" required class="input-field">
+        <label for="last_name" style="font-weight:bold;">Last Name</label>
+        <input type="text" id="last_name" name="last_name" autocomplete="family-name" required class="input-field">
+        <label for="email" style="font-weight:bold;">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required class="input-field">
+        <label for="phone_number" style="font-weight:bold;">Phone Number</label>
+        <input type="text" id="phone_number" name="phone_number" autocomplete="tel" required class="input-field">
+        <label for="country" style="font-weight:bold;">Country</label>
+        <select id="country" name="country" autocomplete="country-name" required class="input-field">
+          <option value="Philippines" selected>Philippines</option>
+          <option value="United States">United States</option>
+          <option value="Canada">Canada</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Australia">Australia</option>
+          <option value="Germany">Germany</option>
+          <option value="France">France</option>
+          <option value="Japan">Japan</option>
+          <option value="China">China</option>
+          <option value="India">India</option>
+          <option value="South Korea">South Korea</option>
+          <option value="Singapore">Singapore</option>
+          <option value="Italy">Italy</option>
+          <option value="Spain">Spain</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Russia">Russia</option>
+          <option value="Mexico">Mexico</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Thailand">Thailand</option>
+          <option value="Malaysia">Malaysia</option>
+        </select>
+      </div>
+      <div class="form-col">
+        <label for="province" style="font-weight:bold;">Province</label>
+        <input type="text" id="province" name="province" autocomplete="address-level1" required class="input-field">
+        <label for="municipality" style="font-weight:bold;">Municipality/City</label>
+        <input type="text" id="municipality" name="municipality" autocomplete="address-level2" required class="input-field">
+        <label for="zip_code" style="font-weight:bold;">Zip Code</label>
+        <input type="text" id="zip_code" name="zip_code" autocomplete="postal-code" required class="input-field">
+        <label for="date_range" style="font-weight:bold;">Select Date Range</label>
+        <input type="text" id="date_range" name="date_range" autocomplete="off" required class="input-field date-field" placeholder="Select arrival and departure dates">
+        <input type="hidden" id="arrival_date" name="arrival_date">
+        <input type="hidden" id="departure_date" name="departure_date">
+      </div>
+      <div class="form-row-full" style="width:100%;display:flex;justify-content:center;margin-top:24px;">
+        <button type="submit" id="submitBookingBtn" class="modal-btn" style="max-width:300px;width:100%;">
+          <span id="submitBookingText">Submit Booking</span>
+          <span id="submitBookingSpinner" style="display:none;">⏳ Processing...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Confirmation Modal -->
+<div id="bookingConfirmModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h3 class="modal-title">Confirm Your Booking</h3>
+    <div id="bookingConfirmDetails" class="modal-message"></div>
+    <div id="bookingConfirmRoomImageWrapper" style="display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
+      <button id="bookingConfirmPrevImg" style="font-size:1.5em;background:none;border:none;color:#007bff;cursor:pointer;display:none;margin-right:8px;">&#8592;</button>
+      <img id="bookingConfirmRoomImg" src="" alt="Room Image" style="max-width:320px;max-height:180px;border-radius:10px;display:none;">
+      <button id="bookingConfirmNextImg" style="font-size:1.5em;background:none;border:none;color:#007bff;cursor:pointer;display:none;margin-left:8px;">&#8594;</button>
+    </div>
+    <div class="modal-btn-group">
+      <button id="confirmBookingBtn" class="modal-btn">Confirm</button>
+      <button id="cancelBookingBtn" class="modal-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- Confirmation Message Modal -->
+<div id="bookingThankYouModal" class="modal" style="display:none;">
+  <div class="modal-content modal-content-center">
+    <h2 class="modal-title">Thank You!</h2>
+    <p class="modal-message">Your booking request has been submitted.<br>Our resort will contact you within 24 hours for booking acceptance and further details.</p>
+    <button id="closeThankYouModalBtn" class="modal-btn">Close</button>
+  </div>
+</div>
+<!-- Removed inline modal script, logic is now in rooms.js -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<!-- Staff Only Modal -->
+    <div id="staffOnlyModal" class="modal">
+        <div class="modal-content modal-content-center">
+            <h2 class="modal-title">Staff Only</h2>
+            <p class="modal-message">We kindly inform you that this page is reserved for staff members only. If you are a staff member, please proceed to login. Thank you for your understanding!</p>
+            <button id="closeStaffModalBtn" class="modal-btn">Close</button>
+            <a href="{% url 'login' %}" class="modal-btn modal-login-btn">Login</a>
+        </div>
+    </div>
+
+    <!-- Custom Message Modal -->
+    <div id="customMessageModal" class="modal" style="display:none;z-index:7000;">
+        <div class="modal-content" style="max-width:500px;padding:0;border-radius:12px;overflow:hidden;animation:slideDown 0.3s ease;">
+            <div id="messageModalHeader" style="padding:20px;text-align:center;color:white;font-weight:600;font-size:1.1em;">
+                <span id="messageModalIcon" style="font-size:2em;display:block;margin-bottom:10px;"></span>
+                <span id="messageModalTitle">Message</span>
+            </div>
+            <div style="padding:30px;text-align:center;">
+                <p id="messageModalText" style="margin:0;color:#333;font-size:1em;line-height:1.6;"></p>
+            </div>
+            <div style="padding:0 30px 30px;text-align:center;">
+                <button id="closeMessageModalBtn" class="modal-btn" style="min-width:120px;padding:12px 30px;font-size:1em;">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+<div id="imageModal" class="modal" style="display:none;z-index:6000;">
+  <div class="modal-content" style="max-width:90vw;max-height:90vh;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;">
+    <span id="closeImageModal" style="align-self:flex-end;font-size:2em;cursor:pointer;padding:12px 18px;color:#888;">&times;</span>
+    <button id="prevImageBtn" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:2em;background:none;border:none;color:#007bff;cursor:pointer;z-index:2;">&#8592;</button>
+    <img id="modalFullImage" src="" alt="Room Image" style="max-width:80vw;max-height:70vh;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.18);">
+    <button id="nextImageBtn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:2em;background:none;border:none;color:#007bff;cursor:pointer;z-index:2;">&#8594;</button>
+  </div>
+</div>
+<script>
+var imageModalImages = [];
+var imageModalIndex = 0;
+function openImageModal(images, index) {
+    if (!Array.isArray(images) || images.length === 0) return;
+    imageModalImages = images.map(img => (typeof img === 'string' ? img : img.url));
+    imageModalIndex = index || 0;
+    updateImageModal();
+    document.getElementById('imageModal').style.display = 'flex';
+}
+function updateImageModal() {
+    var img = document.getElementById('modalFullImage');
+    if (imageModalImages.length > 0) {
+        img.src = imageModalImages[imageModalIndex];
+    }
+    document.getElementById('prevImageBtn').style.display = imageModalImages.length > 1 ? 'block' : 'none';
+    document.getElementById('nextImageBtn').style.display = imageModalImages.length > 1 ? 'block' : 'none';
+}
+document.getElementById('closeImageModal').onclick = function() {
+    document.getElementById('imageModal').style.display = 'none';
+};
+document.getElementById('prevImageBtn').onclick = function(e) {
+    e.stopPropagation();
+    if (imageModalImages.length > 1) {
+        imageModalIndex = (imageModalIndex - 1 + imageModalImages.length) % imageModalImages.length;
+        updateImageModal();
+    }
+};
+document.getElementById('nextImageBtn').onclick = function(e) {
+    e.stopPropagation();
+    if (imageModalImages.length > 1) {
+        imageModalIndex = (imageModalIndex + 1) % imageModalImages.length;
+        updateImageModal();
+    }
+};
+window.addEventListener('click', function(e) {
+    var modal = document.getElementById('imageModal');
+    if (e.target === modal) modal.style.display = 'none';
+});
+</script>
+    <script src="{% static 'rooms.js' %}"></script>
+<script>
+    // Date range picker logic with conflict blocking
+    if (window.flatpickr) {
+        var bookedDates = []; // Will be populated from server
+        
+        const fp = flatpickr("#date_range", {
+            mode: "range",
+            dateFormat: "F j, Y",
+            minDate: "today",
+            disable: bookedDates, // Block already booked dates
+            onChange: function(selectedDates, dateStr, instance) {
+                var arrival = document.getElementById('arrival_date');
+                var departure = document.getElementById('departure_date');
+                if (selectedDates.length === 2) {
+                    arrival.value = instance.formatDate(selectedDates[0], "Y-m-d");
+                    departure.value = instance.formatDate(selectedDates[1], "Y-m-d");
+                } else if (selectedDates.length === 1) {
+                    arrival.value = instance.formatDate(selectedDates[0], "Y-m-d");
+                    departure.value = '';
+                } else {
+                    arrival.value = '';
+                    departure.value = '';
+                }
+            },
+            onOpen: function(selectedDates, dateStr, instance) {
+                // Fetch booked dates for selected room when calendar opens
+                var roomIdInput = document.getElementById('booking_room_id');
+                if (roomIdInput && roomIdInput.value) {
+                    fetch('/api/room-bookings/?room_id=' + roomIdInput.value)
+                        .then(r => r.json())
+                        .then(data => {
+                            var disabledRanges = [];
+                            if (Array.isArray(data.bookings)) {
+                                data.bookings.forEach(function(b) {
+                                    disabledRanges.push({
+                                        from: b.arrival_date,
+                                        to: b.departure_date
+                                    });
+                                });
+                            }
+                            instance.set('disable', disabledRanges);
+                        })
+                        .catch(err => console.error('Failed to fetch booked dates:', err));
+                }
+                
+                // Close button logic
+                var closeButton = document.createElement('button');
+                closeButton.innerHTML = '&times;';
+                closeButton.className = 'close-button';
+                closeButton.style.cssText = 'position:absolute;top:8px;right:8px;font-size:1.5em;background:none;border:none;color:#333;cursor:pointer;z-index:10;';
+                closeButton.onclick = function() {
+                    instance.close();
+                };
+                instance.calendarContainer.appendChild(closeButton);
+            }
+        });
+    }
+</script>
+</body>
+</html>
